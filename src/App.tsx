@@ -1,35 +1,54 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React from "react";
 
-function App() {
-  const [count, setCount] = useState(0)
+/**
+ * React Router components:
+ * Routes  → container for all routes
+ * Route   → defines a single route
+ * Navigate → used for redirects
+ */
+import { Routes, Route, Navigate } from "react-router-dom";
 
+import NavBar from "./components/Navbar";
+import BlogIndex from "./pages/BlogIndex";
+import Post from "./pages/Post";
+import LoginPage from "./pages/LoginPage";
+import AdminPage from "./pages/AdminPage";
+import RequireAuth from "./routes/RequireAuth";
+
+export default function App(): JSX.Element {
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <div style={{ maxWidth: 800, margin: "0 auto", padding: 16 }}>
+      {/* Navigation bar shown on every page */}
+      <NavBar />
 
-export default App
+      <main>
+        <Routes>
+          {/* Redirect "/" → "/blog" */}
+          <Route path="/" element={<Navigate to="/blog" replace />} />
+
+          {/* Public blog list */}
+          <Route path="/blog" element={<BlogIndex />} />
+
+          {/* Dynamic route using URL parameter :slug */}
+          <Route path="/blog/:slug" element={<Post />} />
+
+          {/* Login page */}
+          <Route path="/login" element={<LoginPage />} />
+
+          {/* Protected admin route */}
+          <Route
+            path="/admin"
+            element={
+              <RequireAuth>
+                <AdminPage />
+              </RequireAuth>
+            }
+          />
+
+          {/* Catch-all route for unknown URLs */}
+          <Route path="*" element={<div>Page not found</div>} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
